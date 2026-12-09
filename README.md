@@ -2,7 +2,7 @@
 
 **A five-minute browser game that measures how well your trust in AI answers matches reality, and teaches you when to stop and check.**
 
-**[Play the game](https://YOUR-USERNAME.github.io/trust-or-check/)** · Offline, single file · No accounts · No tracking
+· Offline, single file · No accounts · No tracking
 
 ---
 
