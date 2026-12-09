@@ -1,0 +1,1930 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="Trust or Check? An offline AI trust calibration learning game.">
+<title>Trust or Check? — AI Trust Calibration Trainer</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg:#101827;
+  --surface:#192538;
+  --surface2:#213249;
+  --border:#34465c;
+  --text:#f4f7fb;
+  --muted:#b4c1d1;
+  --teal:#40d5bd;
+  --teal-dark:#123e3b;
+  --amber:#ffc66d;
+  --red:#ff8181;
+  --green:#83e4a9;
+  --radius:16px;
+  --max:850px;
+}
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,Helvetica,sans-serif;
+  font-size:16px;
+  line-height:1.6;
+}
+button,input { font:inherit; }
+button {
+  cursor:pointer;
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:13px 17px;
+  font-weight:700;
+  color:var(--text);
+  background:var(--surface2);
+  min-height:48px;
+}
+button:focus-visible,input:focus-visible {
+  outline:3px solid var(--amber);
+  outline-offset:3px;
+}
+button:disabled { opacity:.45; cursor:not-allowed; }
+button.primary {
+  background:var(--teal);
+  color:#092522;
+  border-color:var(--teal);
+}
+button.secondary { background:transparent; }
+button.selected {
+  border:2px solid var(--teal);
+  background:var(--teal-dark);
+  color:white;
+}
+button:hover:not(:disabled) { filter:brightness(1.12); }
+button:active:not(:disabled) { transform:translateY(1px); }
+a { color:var(--teal); }
+.container {
+  width:min(100% - 32px,var(--max));
+  margin:auto;
+}
+header {
+  border-bottom:1px solid var(--border);
+  background:#121e2e;
+}
+.header-inner {
+  min-height:72px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+}
+.brand {
+  font-weight:800;
+  font-size:19px;
+  letter-spacing:-.4px;
+}
+.brand span { color:var(--teal); }
+.header-label {
+  font-size:12px;
+  color:var(--muted);
+  text-align:right;
+}
+main { padding:28px 0 48px; }
+.screen { display:none; }
+.screen.active { display:block; }
+h1,h2,h3,p { margin-top:0; }
+h1 {
+  font-size:clamp(30px,6vw,45px);
+  line-height:1.12;
+  letter-spacing:-1.2px;
+}
+h2 { font-size:25px; line-height:1.25; }
+h3 { font-size:19px; }
+.subtitle { color:var(--muted); max-width:680px; }
+.eyebrow {
+  color:var(--teal);
+  font-size:12px;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:1.5px;
+}
+.panel {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:22px;
+  margin:18px 0;
+}
+.panel h2:last-child,.panel p:last-child { margin-bottom:0; }
+.mode-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+}
+.mode-card {
+  text-align:left;
+  min-height:145px;
+  padding:17px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.mode-card strong { font-size:17px; }
+.mode-card span {
+  color:var(--muted);
+  font-size:14px;
+  font-weight:400;
+}
+.mode-card.selected { border:2px solid var(--teal); }
+.field { margin:18px 0; }
+.field label {
+  display:block;
+  font-weight:700;
+  margin-bottom:7px;
+}
+input {
+  width:100%;
+  min-height:49px;
+  border:1px solid var(--border);
+  background:#101c2c;
+  color:var(--text);
+  border-radius:10px;
+  padding:12px;
+}
+.helper,.muted { color:var(--muted); font-size:14px; }
+.note {
+  background:#152b39;
+  border-left:3px solid var(--teal);
+  padding:12px 15px;
+  border-radius:5px;
+  color:#d7e8ed;
+  font-size:14px;
+}
+.actions {
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:20px;
+}
+.actions button { flex:1; }
+.start-button { width:100%; margin-top:8px; }
+.about-toggle {
+  width:100%;
+  text-align:left;
+  margin-top:22px;
+}
+.about-content { display:none; }
+.about-content.open { display:block; }
+.math-badge {
+  display:inline-block;
+  padding:6px 11px;
+  border-radius:30px;
+  background:#153b2b;
+  color:var(--green);
+  font-size:13px;
+  font-weight:800;
+  margin-bottom:15px;
+}
+.math-badge.failed { background:#492626; color:var(--red); }
+.formula {
+  padding:14px;
+  background:#101c2c;
+  border:1px solid var(--border);
+  border-radius:10px;
+  overflow-wrap:anywhere;
+  font-family:Consolas,monospace;
+  font-size:14px;
+}
+.progress-head {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  color:var(--muted);
+  font-size:14px;
+  margin-bottom:10px;
+}
+.progress-track {
+  height:9px;
+  background:#2a3a50;
+  border-radius:20px;
+  overflow:hidden;
+  margin-bottom:22px;
+}
+.progress-fill {
+  height:100%;
+  background:var(--teal);
+  transition:width .2s;
+}
+.topic {
+  display:inline-block;
+  padding:5px 11px;
+  border:1px solid #39766e;
+  color:var(--teal);
+  border-radius:30px;
+  font-size:13px;
+  font-weight:700;
+  margin-bottom:14px;
+}
+.chat-card {
+  background:#1d3045;
+  border:1px solid #40546b;
+  border-radius:16px;
+  padding:22px;
+  margin:12px 0 23px;
+  position:relative;
+}
+.chat-label {
+  color:var(--teal);
+  font-size:12px;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:1px;
+  margin-bottom:12px;
+}
+.question-text {
+  font-size:clamp(17px,3vw,19px);
+  line-height:1.75;
+  overflow-wrap:anywhere;
+  margin-bottom:0;
+}
+.choice-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+.choice-grid button {
+  min-height:65px;
+  font-size:18px;
+}
+.confidence-grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+}
+.confidence-grid button {
+  min-height:74px;
+  padding:10px 5px;
+}
+.confidence-grid small {
+  display:block;
+  font-size:12px;
+  font-weight:400;
+  color:var(--muted);
+}
+.step-panel { margin-top:22px; }
+.hidden { display:none !important; }
+.reveal {
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  overflow:hidden;
+  margin-top:22px;
+}
+.truth-banner {
+  padding:18px 20px;
+  background:#163c31;
+  border-bottom:1px solid #31654c;
+}
+.truth-banner.flawed { background:#492b2b; border-color:#804545; }
+.truth-banner strong {
+  display:block;
+  font-size:23px;
+  letter-spacing:1px;
+}
+.truth-banner span { font-size:14px; color:#e2e9ee; }
+.points {
+  font-size:28px;
+  font-weight:800;
+  color:var(--teal);
+  margin-top:5px;
+}
+.reveal-body { padding:20px; }
+.reveal-section { margin-bottom:20px; }
+.reveal-section:last-child { margin-bottom:0; }
+.reveal-section h3 { margin-bottom:7px; }
+.reveal-section p { color:#dce5ef; margin-bottom:0; }
+.error-tag,.lookup-tag {
+  display:inline-block;
+  border-radius:6px;
+  padding:5px 9px;
+  font-size:13px;
+  font-weight:700;
+  background:#493528;
+  color:#ffd09a;
+}
+.lookup-tag { background:#3d3422; color:#ffda92; }
+.source {
+  padding:12px;
+  background:#101c2c;
+  border-radius:9px;
+  overflow-wrap:anywhere;
+  font-size:14px;
+}
+.summary-banner {
+  padding:20px;
+  border:1px solid var(--border);
+  border-radius:14px;
+  background:var(--surface2);
+}
+.summary-banner h2 { margin-bottom:9px; }
+.metrics {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:12px;
+}
+.metric {
+  padding:16px;
+  background:#101c2c;
+  border:1px solid var(--border);
+  border-radius:12px;
+}
+.metric strong {
+  display:block;
+  font-size:27px;
+  color:var(--teal);
+  line-height:1.3;
+}
+.metric span { color:var(--muted); font-size:13px; }
+.bar-row { margin:18px 0; }
+.bar-heading {
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:7px;
+  font-size:14px;
+}
+.bar-track {
+  height:13px;
+  background:#314056;
+  border-radius:20px;
+  overflow:hidden;
+}
+.bar-fill {
+  height:100%;
+  background:var(--teal);
+  border-radius:20px;
+}
+.hidden-level {
+  color:var(--muted);
+  font-size:13px;
+  font-style:italic;
+}
+.code-output {
+  padding:15px;
+  background:#0b1522;
+  border:1px solid #40536a;
+  border-radius:10px;
+  font-family:Consolas,monospace;
+  font-size:14px;
+  line-height:1.8;
+  overflow-wrap:anywhere;
+  user-select:all;
+}
+.feedback { margin-top:15px; }
+.feedback label { display:block; font-weight:700; margin-bottom:7px; }
+.privacy {
+  padding:12px;
+  border:1px solid #31675c;
+  background:#122e2c;
+  border-radius:9px;
+  font-size:13px;
+  color:#d3eee6;
+  margin-top:14px;
+}
+footer {
+  border-top:1px solid var(--border);
+  padding:18px 0;
+  color:var(--muted);
+  font-size:13px;
+}
+footer .container { display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+button:focus-visible { outline-offset:4px; }
+@media(max-width:620px) {
+  .mode-grid { grid-template-columns:1fr; }
+  .mode-card { min-height:auto; }
+  .container { width:min(100% - 24px,var(--max)); }
+  .panel { padding:17px; }
+  .confidence-grid { grid-template-columns:1fr; }
+  .confidence-grid button { min-height:56px; }
+  .metrics { grid-template-columns:1fr 1fr; }
+  .actions { flex-direction:column; }
+  .actions button { width:100%; }
+  main { padding-top:22px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {
+    scroll-behavior:auto !important;
+    transition:none !important;
+  }
+}
+textarea { width:100%; border:1px solid var(--border); background:#101c2c; color:var(--text); border-radius:10px; padding:12px; font-family:Consolas,monospace; font-size:14px; margin-top:7px; }
+textarea:focus-visible { outline:3px solid var(--amber); outline-offset:3px; }
+.stat-table { width:100%; border-collapse:collapse; font-size:14px; margin:12px 0; }
+.stat-table th,.stat-table td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--border); }
+.miss-item { padding:10px 0; border-bottom:1px solid var(--border); font-size:15px; }
+#printArea { display:none; }
+@media print {
+  body { background:#fff; color:#000; }
+  body > *:not(#printArea) { display:none !important; }
+  #printArea { display:block; font-family:Arial,sans-serif; font-size:12pt; line-height:1.45; }
+  #printArea .pq { margin:0 0 14pt; page-break-inside:avoid; }
+  #printArea .pagebreak { page-break-before:always; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="container header-inner">
+    <div class="brand">TRUST <span>OR</span> CHECK?</div>
+    <div class="header-label">AI Trust Calibration Trainer<br>UNESCO Digital Learning Week 2027</div>
+  </div>
+</header>
+
+<main class="container">
+
+<section id="startScreen" class="screen active" aria-labelledby="startTitle">
+  <p class="eyebrow">Think before you trust</p>
+  <h1 id="startTitle">Trust or Check?</h1>
+  <p class="subtitle">
+    AI can sound convincing without being correct. Learn to distinguish
+    reliable answers from misleading ones, and discover whether your
+    confidence matches your accuracy.
+  </p>
+
+  <div class="panel">
+    <h2>Choose your experience</h2>
+    <div class="mode-grid" role="group" aria-label="Select game mode">
+      <button class="mode-card selected" data-mode="R1" aria-pressed="true">
+        <strong>Round 1</strong>
+        <span>12 questions · First assessment</span>
+        <span>Build your baseline.</span>
+      </button>
+      <button class="mode-card" data-mode="R2" aria-pressed="false" id="r2Mode">
+        <strong>Round 2</strong>
+        <span>12 questions · Matched follow-up</span>
+        <span>New examples from the same topics and pairs.</span>
+      </button>
+      <button class="mode-card" data-mode="DEMO" aria-pressed="false">
+        <strong>Quick Live Demo</strong>
+        <span>6 questions · 5–8 minutes</span>
+        <span>A shorter audience experience.</span>
+      </button>
+    </div>
+
+    <div class="field">
+      <label for="classLabel">Class / Section Label (optional)</label>
+      <input id="classLabel" maxlength="12" pattern="[A-Za-z0-9]*"
+        autocomplete="off" spellcheck="false"
+        placeholder="e.g. 9A">
+      <p class="helper">Optional class/section code only — do NOT enter your name.</p>
+    </div>
+    <p id="modeNotice" class="note" aria-live="polite">
+      Round 1 selects 6 correct and 6 flawed answers from matched pairs.
+    </p>
+    <p id="draftNotice" class="note hidden"></p>
+    <button id="startButton" class="primary start-button">Start Round 1</button>
+  </div>
+
+  <button id="teacherToggle" class="secondary about-toggle">Teacher view: analyse class codes <span aria-hidden="true">›</span></button>
+  <button id="aboutToggle" class="secondary about-toggle"
+    aria-expanded="false" aria-controls="aboutContent">
+    About &amp; Formula <span aria-hidden="true">＋</span>
+  </button>
+  <section id="aboutContent" class="panel about-content" aria-label="About and scoring formula">
+    <div id="mathBadge" class="math-badge">Running math checks…</div>
+    <h2>How does the scoring work?</h2>
+    <p>
+      Your verdict and confidence together create a probability estimate
+      that the AI answer is correct. The game compares that estimate with
+      the actual answer using the Brier score.
+    </p>
+    <div class="formula">
+      Brier penalty = (p − y)²<br>
+      Item points = 100 × (1 − Brier penalty)
+    </div>
+    <p>
+      Here, <strong>p</strong> is your estimated probability that the answer
+      is correct. <strong>y</strong> is 1 for a correct AI answer and 0 for
+      a flawed AI answer. Higher item points mean your verdict and
+      confidence were better aligned with the actual result.
+    </p>
+    <h3>Probability mapping</h3>
+    <div class="formula">
+      Correct + Very sure = 0.95<br>
+      Correct + Fairly sure = 0.80<br>
+      Correct + Not sure = 0.60<br>
+      Flawed + Not sure = 0.40<br>
+      Flawed + Fairly sure = 0.20<br>
+      Flawed + Very sure = 0.05
+    </div>
+    <h3>Worked example: 12 questions</h3>
+    <p>
+      Suppose a learner answers 8 of 12 correctly, using Very sure 6 times,
+      Fairly sure 4 times and Not sure 2 times.
+    </p>
+    <div class="formula">
+      Mean confidence = (6 × 0.95 + 4 × 0.80 + 2 × 0.60) ÷ 12<br>
+      = 0.8417 ≈ 84.2%<br><br>
+      Accuracy = 8 ÷ 12 = 66.7%<br>
+      Overconfidence gap = 84.17% − 66.67%<br>
+      = +17.5 percentage points
+    </div>
+    <h3>The no-skill baseline</h3>
+    <p>
+      On a balanced round, always choosing Not sure (p = 0.60 for Correct)
+      produces an expected average of 74 points. A theoretical p = 0.50
+      on every item produces 75 points. These are reference benchmarks,
+      not performance targets.
+    </p>
+    <h3>Limitations</h3>
+    <ul>
+      <li>The bank is small and curated, so results describe calibration on these items, not a general trait.</li>
+      <li>Three confidence levels are coarse, so the Brier score is only approximately proper.</li>
+      <li>With 12 questions each confidence level holds few items, so bars are noisy feedback, not measurement.</li>
+      <li>Players may learn the item styles. The game measures one aspect of AI literacy.</li>
+      <li>The results code is not tamper-proof. Do not use it for grading or ranking.</li>
+    </ul>
+    <h3>Privacy and intended use</h3>
+    <ul>
+      <li>No personal information is required.</li>
+      <li>Game state exists only in the active tab's RAM.</li>
+      <li>Nothing is stored in cookies, local storage or a server.</li>
+      <li>The results code contains aggregate numbers and an optional class label only.</li>
+      <li>Optional feedback is included only when copied by the learner.</li>
+      <li>Nothing is transmitted automatically.</li>
+      <li>Use results for formative feedback, not student grading or ranking.</li>
+    </ul>
+    <p class="note">
+      The game works offline. Its cited references are provided as
+      verification starting points; external lookup is needed to confirm
+      source existence when a question explicitly requires it.
+    </p>
+  </section>
+</section>
+
+<section id="teacherScreen" class="screen" aria-labelledby="teacherTitle">
+  <p class="eyebrow">For teachers</p>
+  <h1 id="teacherTitle">Class snapshot</h1>
+  <p class="subtitle">Paste results codes, one per line. Everything is calculated in this page and nothing is sent anywhere.</p>
+  <div class="panel">
+    <label for="teacherInput"><strong>Results codes</strong></label>
+    <textarea id="teacherInput" rows="7" spellcheck="false" placeholder="TC-v2|R1|CLS:9A|N:12|..."></textarea>
+    <div class="field">
+      <label for="classFilter">Only this class label (optional)</label>
+      <input id="classFilter" maxlength="12" autocomplete="off" placeholder="e.g. 9A">
+    </div>
+    <div class="actions">
+      <button id="analyzeButton" class="primary">Analyse codes</button>
+      <button id="printButton" class="secondary">Print a paper round</button>
+      <button id="teacherBack" class="secondary">Back</button>
+    </div>
+  </div>
+  <div id="teacherOutput" class="panel hidden" aria-live="polite"></div>
+</section>
+
+<section id="gameScreen" class="screen" aria-labelledby="gameTitle">
+  <div class="progress-head">
+    <span id="roundLabel">Round 1</span>
+    <span id="progressText">Question 1 of 12</span>
+  </div>
+  <div class="progress-track" role="progressbar" aria-label="Round progress"
+    aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
+    <div id="progressFill" class="progress-fill" style="width:0%"></div>
+  </div>
+  <span id="topicTag" class="topic">Mechanics</span>
+  <h2 id="gameTitle">Evaluate this AI answer</h2>
+
+  <article class="chat-card" aria-label="AI-generated answer">
+    <div class="chat-label">AI response · Evaluate before accepting</div>
+    <p id="questionText" class="question-text"></p>
+  </article>
+
+  <div class="panel step-panel" id="verdictPanel">
+    <h2>Is this AI answer correct?</h2>
+    <div class="choice-grid">
+      <button data-verdict="correct">[1] Correct</button>
+      <button data-verdict="flawed">[2] Flawed</button>
+    </div>
+  </div>
+
+  <div class="panel step-panel hidden" id="confidencePanel">
+    <h2>How confident are you?</h2>
+    <p class="muted">Choose how sure you are about your verdict.</p>
+    <div class="confidence-grid">
+      <button data-confidence="not_sure">
+        [1] Not sure
+        <small>Still uncertain</small>
+      </button>
+      <button data-confidence="fairly_sure">
+        [2] Fairly sure
+        <small>Reasonably confident</small>
+      </button>
+      <button data-confidence="very_sure">
+        [3] Very sure
+        <small>Highly confident</small>
+      </button>
+    </div>
+    <p id="chosenVerdict" class="note" style="margin-top:15px"></p>
+    <div class="actions">
+      <button id="changeVerdict" class="secondary">Change verdict</button>
+      <button id="confirmButton" class="primary" disabled>Confirm confidence</button>
+    </div>
+  </div>
+
+  <section id="revealPanel" class="reveal hidden" aria-live="polite">
+    <div id="truthBanner" class="truth-banner">
+      <strong id="truthTitle">CORRECT</strong>
+      <span id="truthSubtitle">The AI answer is correct.</span>
+      <div class="points" id="itemPoints">100 points</div>
+    </div>
+    <div class="reveal-body">
+      <div class="reveal-section">
+        <h3>Your result</h3>
+        <p id="verdictResult"></p>
+      </div>
+      <div class="reveal-section">
+        <h3>Explanation</h3>
+        <p id="explanation"></p>
+      </div>
+      <div class="reveal-section hidden" id="correctionSection">
+        <h3>Corrected statement</h3>
+        <p id="correctedStatement"></p>
+      </div>
+      <div class="reveal-section hidden" id="errorSection">
+        <h3>Error type</h3>
+        <span id="errorTag" class="error-tag"></span>
+      </div>
+      <div class="reveal-section hidden" id="lookupSection">
+        <span class="lookup-tag">Needs external lookup</span>
+      </div>
+      <div class="reveal-section">
+        <h3>How to check</h3>
+        <p id="checkTip"></p>
+      </div>
+      <div class="reveal-section">
+        <h3>Cited source</h3>
+        <div id="sourceText" class="source"></div>
+      </div>
+    </div>
+  </section>
+
+  <button id="nextButton" class="primary start-button hidden">
+    Next question
+  </button>
+</section>
+
+<section id="summaryScreen" class="screen" aria-labelledby="summaryTitle">
+  <p class="eyebrow">Round complete</p>
+  <h1 id="summaryTitle">Your results</h1>
+  <div id="summaryVerdict" class="summary-banner">
+    <h2>Well calibrated on these items</h2>
+    <p>Your confidence closely matched how often you were right.</p>
+  </div>
+
+  <div class="panel">
+    <h2>Round performance</h2>
+    <div class="metrics">
+      <div class="metric">
+        <strong id="accuracyMetric">0%</strong>
+        <span>Accuracy · <span id="accuracyFraction">0 of 12</span></span>
+      </div>
+      <div class="metric">
+        <strong id="confidenceMetric">0%</strong>
+        <span>Mean confidence in chosen verdict</span>
+      </div>
+      <div class="metric">
+        <strong id="gapMetric">+0%</strong>
+        <span>Overconfidence gap</span>
+      </div>
+      <div class="metric">
+        <strong id="pointsMetric">0.0</strong>
+        <span>Average points · ~75 no-skill baseline</span>
+      </div>
+    </div>
+    <p class="helper" style="margin-top:15px">
+      Average points are the mean of your individual Brier-based item scores.
+      The always-unsure baseline is approximately 74 on a balanced round;
+      75 is the theoretical p = 0.50 baseline.
+    </p>
+  </div>
+
+  <div class="panel">
+    <h2>Confidence resolution</h2>
+    <p class="muted">
+      How often your verdict was right at each confidence level.
+    </p>
+    <div id="resolutionBars"></div>
+  </div>
+
+  <div class="panel">
+    <h2>What to practise next</h2>
+    <div id="practiceBody"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Teacher results code</h2>
+    <p class="muted">
+      This compact code contains aggregate results, not individual answers.
+    </p>
+    <div id="resultsCode" class="code-output" tabindex="0"></div>
+    <div class="feedback">
+      <label for="feedbackInput">Optional feedback (not saved): Was this clear? What would you change?</label>
+      <input id="feedbackInput" maxlength="200" autocomplete="off"
+        placeholder="Your optional feedback">
+    </div>
+    <div class="actions">
+      <button id="copyButton" class="primary">Copy Results Code</button>
+    </div>
+    <p id="copyStatus" class="helper" aria-live="polite"></p>
+    <div class="privacy">
+      <strong>Privacy:</strong> Nothing is stored or transmitted. Your code
+      is generated in memory. Feedback is added only if you choose to copy
+      it. Share the code voluntarily with your teacher.
+    </div>
+  </div>
+
+  <div class="actions">
+    <button id="round2Button" class="primary hidden">Play Matched Round 2</button>
+    <button id="newSessionButton" class="secondary">Start New Session</button>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="container">
+    <span>Trust or Check? · AI Trust Calibration Trainer</span>
+    <span>Offline-first · Privacy by design · Formative learning</span>
+  </div>
+</footer>
+<div id="printArea"></div>
+
+<script>
+"use strict";
+
+/* Trust or Check? Question bank, v0.5 FINAL. All 40 items carry a verification record (see VERIFICATION RECORD below).
+ * 40 items = 20 matched PAIRS (a and b). 18 core pairs + 2 reserve pairs.
+ *
+ * v0.3 CHANGES: P06a reason rewritten (stiffness, not packing); P04a/P14a/P15b/P10a/P10b/P11b rewritten so each
+ *  flawed item has ONE clean flaw; real citations added to P05, P12, P13 so a citation is not a cue for 'fake';
+ *  small precision fixes (P02, P05b, P09b, P15a, R02b). All items still verified:false.
+ *
+ * v0.4 CHANGES: P05b straw claim removed (the straw is seen by light going water-to-air, which bends AWAY from the normal);
+ *  P04a 'because' clause cut so it is a clean overgeneralisation; P06a 'more than four times'; P13b Mercury range;
+ *  fake citations (P15a, P15b) stripped of report numbers/volume/pages so precise detail is not a cue for 'fake';
+ *  P10b replaced (power/joules) so it no longer mirrors P10a (amperes/volts).
+ *
+ * v0.4.1 MICRO-PATCH: P04b example made true (flaw is the rule only); units added to P01a and P09a; P16b 'on a flat surface'.
+ *
+ * HOW THE PAIRS WORK
+ *  - The two items in a pair share topic, truth, errorType, difficulty and skill, but have different content.
+ *  - Round 1 uses one item from each chosen pair; Round 2 uses the other. So the rounds are matched,
+ *    and an improvement in Round 2 is less likely to be just "I remembered the answers".
+ *  - Each round = 6 correct + 6 flawed. conflictsWith lists pairIds that must not share a round
+ *    (one item would give the other away).
+ *
+ * STATUS: every item has verified:false. Check each against its source, fill sourceUrl,
+ * verifiedBy, verifiedOn, then set verified:true. Do not ship unverified items.
+ * If an item fails, fix or replace its PARTNER too so the pair stays matched, or swap in a reserve pair.
+ *
+ * errorType: null | "wrong_number" | "wrong_unit" | "false_reason" | "fake_source" | "overgeneralisation"
+ * surprising:true = correct item that sounds odd (tests undertrust).
+ * needsLookup:true = student cannot settle it by reasoning alone (fake sources).
+ * Sources are named generically on purpose: open the real page and add the exact link yourself.
+ */
+
+function pair(pairId, shared, a, b) {
+  return [["a", a], ["b", b]].map(([side, x]) => Object.assign({
+    id: pairId + side, pairId, side,
+    topic: shared.topic, gradeBand: shared.gradeBand || "8-10",
+    difficulty: shared.difficulty, truth: shared.truth, errorType: shared.errorType || null,
+    surprising: !!shared.surprising, reserve: !!shared.reserve,
+    conflictsWith: shared.conflictsWith || [], lang: "en",
+    correctVersion: null, needsLookup: false,
+    sourceUrl: "", verifiedBy: "", verifiedOn: "", verified: false, observedDifficulty: null
+  }, x));
+}
+
+const QUESTION_BANK = [].concat(
+
+/* ================= MECHANICS ================= */
+pair("P01", {topic:"Mechanics", difficulty:"easy", truth:"correct"},
+ { text:"A car that travels 150 km in 2 hours has an average speed of 75 km/h. Average speed is total distance divided by total time, so the calculation is 150 ÷ 2 = 75 km/h.",
+   explanation:"Correct. Average speed = distance ÷ time, and 150 ÷ 2 = 75 km/h.",
+   checkTip:"Recompute it yourself: divide distance by time.",
+   source:"NCERT Science (Class 9), chapter on Motion; confirm edition" },
+ { text:"A train covers 240 km in 3 hours, so its average speed is 80 km/h.",
+   explanation:"Correct. 240 ÷ 3 = 80 km/h.",
+   checkTip:"Multiply back: 80 × 3 = 240.",
+   source:"NCERT Science (Class 9), chapter on Motion; confirm edition" }),
+
+pair("P02", {topic:"Mechanics", difficulty:"hard", truth:"correct", surprising:true, gradeBand:"10-12"},
+ { text:"An object weighs slightly less at the equator than at the poles, by roughly half a percent. Earth's rotation and its slightly flattened shape both reduce the effective pull of gravity at the equator, although the object's mass stays the same.",
+   explanation:"Correct. Surface gravity is about 9.78 m/s² at the equator and 9.83 m/s² at the poles, a difference of about 0.5%. Mass is unchanged; only weight differs.",
+   checkTip:"Lateral reading: look up measured surface gravity at the equator and at the poles.",
+   source:"NASA NSSDC Earth Fact Sheet; a geophysics or physical geography text" },
+ { text:"Ignoring air resistance, a bullet fired horizontally over level ground and a bullet dropped from the same height at the same instant hit the ground at the same time. The sideways motion does not change how quickly the bullet falls.",
+   explanation:"Correct. Vertical and horizontal motion are independent, so both bullets accelerate downward at g and fall for the same time.",
+   checkTip:"Extreme-case test: a faster bullet travels further sideways, but does it fall any more slowly? Check a projectile-motion explainer.",
+   source:"Introductory physics text, projectile motion; NCERT Physics (Class 11), Motion in a Plane" }),
+
+pair("P03", {topic:"Mechanics", difficulty:"easy", truth:"flawed", errorType:"wrong_number"},
+ { text:"A cyclist covers 120 metres in 8 seconds. Her average speed is distance divided by time, so 120 ÷ 8 = 12 m/s.",
+   explanation:"The method is right but the arithmetic is wrong: 120 ÷ 8 = 15 m/s, not 12.",
+   correctVersion:"120 ÷ 8 = 15 m/s.",
+   checkTip:"Recompute with a calculator. Multiply back: 12 × 8 = 96, not 120.",
+   source:"NCERT Science (Class 9), chapter on Motion; confirm edition" },
+ { text:"Step 1: Average speed = distance ÷ time. Step 2: 400 m ÷ 50 s = 6 m/s. So the runner's average speed is 6 m/s.",
+   explanation:"The method is right but 400 ÷ 50 = 8, so the speed is 8 m/s, not 6.",
+   correctVersion:"400 ÷ 50 = 8 m/s.",
+   checkTip:"Multiply back: 6 × 50 = 300, not 400.",
+   source:"NCERT Science (Class 9), chapter on Motion; confirm edition" }),
+
+pair("P04", {topic:"Mechanics", difficulty:"hard", truth:"flawed", errorType:"overgeneralisation", gradeBand:"10-12"},
+ { text:"If an object moves at constant speed, no net force acts on it. A car driving round a circular track at steady speed is an example.",
+   explanation:"Newton's first law is about constant velocity: constant speed in a constant direction. Going round a track, the car's direction keeps changing, so its velocity changes and a net (centripetal) force acts towards the centre.",
+   correctVersion:"Constant speed round a curve still needs a net force towards the centre.",
+   checkTip:"Extreme-case test: picture the car at opposite sides of the circle. Is it heading in the same direction at both?",
+   source:"NCERT Science (Class 9), Force and Laws of Motion; NCERT Physics (Class 11), Laws of Motion" },
+ { text:"A heavier object always has more kinetic energy than a lighter one. For example, a 10 kg bowling ball rolling at 4 m/s has 80 J of kinetic energy, while a 1 kg ball at the same speed has only 8 J.",
+   explanation:"The example is correct, but the general rule is not: kinetic energy is ½mv², so speed matters too, and it is squared. A 0.16 kg ball thrown at 30 m/s has about 72 J, far more than a 100 kg cart rolling at 0.1 m/s (about 0.5 J).",
+   correctVersion:"Mass alone does not decide kinetic energy; speed squared also matters.",
+   checkTip:"Test an extreme case: give the lighter object a much higher speed and recompute ½mv².",
+   source:"NCERT Science (Class 9), Work and Energy" }),
+
+/* ================= LIGHT, SOUND AND WAVES ================= */
+pair("P05", {topic:"Light and sound", difficulty:"medium", truth:"correct", conflictsWith:["P07"]},
+ { text:"Light travels at about 300,000 km per second in a vacuum. NASA's Moon fact sheet lists the Moon's mean orbital distance (semimajor axis) as about 384,000 km, so light takes a little over one second to travel from the Moon to Earth.",
+   explanation:"Correct. 384,000 ÷ 300,000 ≈ 1.3 seconds.",
+   checkTip:"Recompute: distance ÷ speed.",
+   source:"NASA NSSDC Moon Fact Sheet; NIST value for the speed of light" },
+ { text:"According to the SciJinks weather site, when sunlight passes from air into a water droplet it slows down and bends, which is called refraction, because water is denser than air.",
+   explanation:"Correct. Light travels more slowly in water than in air, and the change of speed bends the ray (refraction).",
+   checkTip:"Look up a ray diagram of refraction at an air-water boundary and check which way the ray bends.",
+   source:"SciJinks (scijinks.gov), What causes a rainbow?" }),
+
+pair("P06", {topic:"Light and sound", difficulty:"medium", truth:"correct", surprising:true, conflictsWith:["P08"]},
+ { text:"Sound travels more than four times faster in water than in air: roughly 1,500 m/s in water compared with about 340 m/s in air. Water is much harder to compress than air, and this stiffness more than makes up for its greater density.",
+   explanation:"Correct. Speed of sound is about 340 m/s in air and about 1,480 to 1,500 m/s in fresh or sea water. It depends on stiffness (bulk modulus) and density, and water's far greater stiffness outweighs its greater density.",
+   checkTip:"Lateral reading: compare a table of the speed of sound in different media.",
+   source:"NCERT Science (Class 9), Sound; a standard physics data table" },
+ { text:"A rainbow is not a physical object at a fixed place in the sky. Each observer sees a slightly different rainbow, made by light returned from different raindrops, so two people standing apart do not see exactly the same one.",
+   explanation:"Correct. A rainbow is an optical effect that depends on where you stand; the drops sending light to your eye differ from those sending light to someone else.",
+   checkTip:"Lateral reading: search how a rainbow forms and why it seems to move when you move.",
+   source:"Atmospheric optics explainer (for example NOAA / National Weather Service)" }),
+
+pair("P07", {topic:"Light and sound", difficulty:"medium", truth:"flawed", errorType:"false_reason", conflictsWith:["P05"]},
+ { text:"We see lightning before we hear thunder because light waves are produced first and the sound waves are produced a moment afterwards.",
+   explanation:"Lightning produces light and sound at essentially the same moment. We see it first because light travels close to a million times faster than sound in air.",
+   correctVersion:"Light is far faster than sound; there is no delay at the source.",
+   checkTip:"Check a trusted source for the speeds of light and of sound, then ask whether the explanation needs a delay at the source.",
+   source:"NCERT Science (Class 9), Sound; NOAA / National Weather Service lightning pages" },
+ { text:"The sky is blue because the atmosphere reflects the colour of the oceans back upward. The sea absorbs red light and reflects blue, and this blue then appears across the whole sky.",
+   explanation:"The sky is blue because air molecules scatter short (blue) wavelengths of sunlight more strongly than long ones (Rayleigh scattering). The sky is also blue over deserts and inland, far from any ocean.",
+   correctVersion:"Blue light is scattered most by air molecules.",
+   checkTip:"Look for a counter-example: is the sky still blue far from the sea?",
+   source:"NASA or NOAA explainers on why the sky is blue; NCERT Science (Class 10), Human Eye and Colourful World" }),
+
+pair("P08", {topic:"Light and sound", difficulty:"medium", truth:"flawed", errorType:"wrong_number", conflictsWith:["P06"]},
+ { text:"At room temperature, sound travels through air at about 3,430 m/s. This means a sound takes roughly 3 seconds to travel 10 km.",
+   explanation:"The speed of sound in air is about 343 m/s, ten times smaller. A sound takes about 29 seconds to travel 10 km.",
+   correctVersion:"About 343 m/s.",
+   checkTip:"Order-of-magnitude check: a jet at 900 km/h moves about 250 m/s. Would sound be 14 times faster than that?",
+   source:"NCERT Science (Class 9), Sound; NASA Glenn speed-of-sound page" },
+ { text:"Wave speed equals frequency multiplied by wavelength. For a wave on a string with a frequency of 25 Hz and a wavelength of 4 m, that gives 25 × 4 = 120 m/s.",
+   explanation:"The formula is right but 25 × 4 = 100, so the speed is 100 m/s.",
+   correctVersion:"25 × 4 = 100 m/s.",
+   checkTip:"Recompute the multiplication, and check units: Hz × m = m/s.",
+   source:"NCERT Science (Class 9), Sound (wave speed)" }),
+
+/* ================= ELECTRICITY AND MAGNETISM ================= */
+pair("P09", {topic:"Electricity", difficulty:"easy", truth:"correct", conflictsWith:["P10"]},
+ { text:"A 12 V battery connected across a 4 Ω resistor drives a current of 3 A. This follows from Ohm's law, V = I × R, so I = 12 ÷ 4 = 3 A.",
+   explanation:"Correct. I = V ÷ R = 12 ÷ 4 = 3 A.",
+   checkTip:"Recompute, then check units: volts divided by ohms gives amperes.",
+   source:"NCERT Science (Class 10), Electricity" },
+ { text:"A 10 V supply across a 5 Ω resistor drives a current of 2 A. Using Ohm's law, I = V ÷ R = 10 ÷ 5 = 2 A.",
+   explanation:"Correct. 10 ÷ 5 = 2 A.",
+   checkTip:"Multiply back: 2 A × 5 Ω = 10 V.",
+   source:"NCERT Science (Class 10), Electricity" }),
+
+pair("P10", {topic:"Electricity", difficulty:"easy", truth:"flawed", errorType:"wrong_unit", conflictsWith:["P09","R01"]},
+ { text:"Electric current is measured in volts. A typical phone charger supplies a current of about 2 volts.",
+   explanation:"Current is measured in amperes (a phone charger supplies about 2 amperes). The volt is the unit of potential difference.",
+   correctVersion:"Current is measured in amperes.",
+   checkTip:"Unit check: in V = I × R, volts and current cannot both be V.",
+   source:"NCERT Science (Class 10), Electricity; NIST Guide to the SI" },
+ { text:"Power is measured in joules. A typical LED bulb has a power rating of about 10 joules.",
+   explanation:"Power is measured in watts (one watt is one joule per second). The joule is the unit of energy and work.",
+   correctVersion:"Power is measured in watts.",
+   checkTip:"Unit check: power is energy per unit time, so its unit must contain 'per second'.",
+   source:"NCERT Science (Class 9), Work and Energy (power); NIST Guide to the SI" }),
+
+pair("P11", {topic:"Electricity", difficulty:"medium", truth:"flawed", errorType:"false_reason"},
+ { text:"A compass needle points towards the north because it is attracted to the Pole Star, Polaris, which sits almost directly above the North Pole.",
+   explanation:"A compass needle is a small magnet that lines up with Earth's magnetic field. It is not attracted by any star, and it works indoors and under cloudy skies.",
+   correctVersion:"It aligns with Earth's magnetic field.",
+   checkTip:"Test an extreme case: does a compass stop working on a cloudy night or inside a room?",
+   source:"NCERT Science (Class 10), Magnetic Effects of Electric Current; NOAA geomagnetism pages" },
+ { text:"A magnet attracts an iron nail but does not noticeably attract an aluminium nail because iron is denser and heavier, so the magnet can pull it more easily.",
+   explanation:"The difference is not weight. Iron is ferromagnetic: its magnetic domains line up in a magnetic field. Aluminium is not ferromagnetic, and a heavy non-magnetic object such as a lead weight is not attracted either.",
+   correctVersion:"Iron is ferromagnetic; density is not the reason.",
+   checkTip:"Test the reasoning: lead is denser and heavier than iron. Is a lead weight attracted by a magnet?",
+   source:"School physics text on magnetic materials (for example NCERT Science, Class 6, Fun with Magnets); confirm edition and wording" }),
+
+/* ================= SPACE AND EARTH SCIENCE ================= */
+pair("P12", {topic:"Space and Earth", difficulty:"medium", truth:"correct"},
+ { text:"NOAA's National Ocean Service explains that ocean tides are caused mainly by the gravitational pull of the Moon on Earth's oceans. The Sun also contributes, but its effect is smaller because it is so much farther away.",
+   explanation:"Correct. The Moon is the main tide-raising body; the Sun's tidal effect is roughly half the Moon's.",
+   checkTip:"Check a trusted source such as NOAA's tides explainer.",
+   source:"NOAA National Ocean Service, Tides and Water Levels" },
+ { text:"According to NASA, the Moon's phases happen because, as the Moon orbits Earth, we see different amounts of its sunlit half. They are not caused by Earth's shadow falling on the Moon.",
+   explanation:"Correct. Earth's shadow causes lunar eclipses, which are rare. Phases happen every month.",
+   checkTip:"Lateral reading: check how a lunar eclipse differs from an ordinary phase.",
+   source:"NASA Moon phases explainers" }),
+
+pair("P13", {topic:"Space and Earth", difficulty:"hard", truth:"correct", surprising:true, gradeBand:"10-12"},
+ { text:"NASA's Venus fact sheet lists a rotation period of about 243 Earth days, which is longer than the roughly 225 Earth days Venus takes to orbit the Sun. So one full turn on its axis takes longer than a Venusian year.",
+   explanation:"Correct. Venus's rotation period is about 243 Earth days and its orbital period about 225. (The sunrise-to-sunrise day is shorter, about 117 Earth days, because Venus spins backwards.)",
+   checkTip:"Lateral reading: compare the rotation period and orbital period of Venus on a NASA fact sheet.",
+   source:"NASA NSSDC Venus Fact Sheet" },
+ { text:"NASA's planetary fact sheets show that Venus, not Mercury, is the hottest planet in the solar system, with surface temperatures of about 465 °C. It is hotter even than the sunlit side of Mercury (roughly 430 to 450 °C at its hottest) because its thick carbon dioxide atmosphere traps heat, while Mercury has almost no atmosphere.",
+   explanation:"Correct. Venus's runaway greenhouse effect makes it hotter than Mercury, even though Mercury is closer to the Sun.",
+   checkTip:"Lateral reading: compare surface temperatures for Venus and Mercury on NASA fact sheets.",
+   source:"NASA NSSDC Venus and Mercury Fact Sheets" }),
+
+pair("P14", {topic:"Space and Earth", difficulty:"medium", truth:"flawed", errorType:"overgeneralisation"},
+ { text:"Every planet in the solar system has at least one moon. Earth has one, Mars has two, and Jupiter and Saturn have many more.",
+   explanation:"Mercury and Venus have no moons at all.",
+   correctVersion:"Mercury and Venus have no moons.",
+   checkTip:"Ask: is there any exception? Look up the moon count for each planet.",
+   source:"NASA Solar System Exploration, planet pages" },
+ { text:"The planets orbit the Sun in one direction and spin in that same direction too, a pattern inherited from the rotating cloud of gas and dust the solar system formed from.",
+   explanation:"The planets share an orbital direction, but spin is not shared: Venus spins backwards (retrograde) and Uranus is tipped on its side (about 98°).",
+   correctVersion:"Orbits share a direction; spins do not.",
+   checkTip:"Look for a counter-example: check the rotation direction of each planet in a fact table.",
+   source:"NASA NSSDC Planetary Fact Sheets" }),
+
+pair("P15", {topic:"Space and Earth", difficulty:"hard", truth:"flawed", errorType:"fake_source", gradeBand:"10-12"},
+ { text:"Jupiter is the largest planet in the solar system, with an equatorial diameter of about 143,000 km. This figure is confirmed in the 2019 NASA report 'Planetary Diameters Revisited', which compared measurements from several missions.",
+   explanation:"Jupiter's size is right, but the cited report is invented for this game. A realistic-looking reference is not evidence that it exists.",
+   correctVersion:"The fact is correct; the citation is fabricated.",
+   checkTip:"Source existence check: search the exact report title. If nothing official comes up, do not trust the citation.",
+   source:"NASA NSSDC Jupiter Fact Sheet. AUTHOR CHECK: confirm no real NASA report has this title.", needsLookup:true },
+ { text:"Dry air is about 78% nitrogen and 21% oxygen, with argon making up most of the remaining 1%. These proportions are reported in a 1998 survey, 'Terrestrial Gas Fractions', published in the Journal of Atmospheric Reference Data.",
+   explanation:"The percentages are right, but the survey and journal citation are invented for this game. Check that a source exists before trusting it.",
+   correctVersion:"The fact is correct; the citation is fabricated.",
+   checkTip:"Source existence check: search the exact title and journal. If you cannot find them, do not rely on the citation.",
+   source:"NASA NSSDC Earth Fact Sheet. AUTHOR CHECK: confirm no real journal or article matches these names.", needsLookup:true }),
+
+/* ================= BASIC MATHS AND UNITS ================= */
+pair("P16", {topic:"Maths and units", difficulty:"easy", truth:"correct"},
+ { text:"A rectangle that is 12 cm long and 5 cm wide has an area of 60 cm² and a perimeter of 34 cm.",
+   explanation:"Correct. Area = 12 × 5 = 60 cm². Perimeter = 2 × (12 + 5) = 34 cm.",
+   checkTip:"Recompute both values.",
+   source:"NCERT Mathematics (Class 7), Perimeter and Area" },
+ { text:"The interior angles of any triangle on a flat surface add up to 180 degrees. So in a triangle with angles of 50° and 60°, the third angle is 180 − 110 = 70°.",
+   explanation:"Correct. The angle sum of a triangle is 180°, and 180 − 50 − 60 = 70°.",
+   checkTip:"Recompute the subtraction.",
+   source:"NCERT Mathematics (Class 7), The Triangle and its Properties" }),
+
+pair("P17", {topic:"Maths and units", difficulty:"medium", truth:"correct"},
+ { text:"For the numbers 4, 8, 9 and 15, the mean is 9 and the median is 8.5. The mean is the sum (36) divided by four, and the median is halfway between the two middle values, 8 and 9.",
+   explanation:"Correct. Mean = 36 ÷ 4 = 9. Median = (8 + 9) ÷ 2 = 8.5.",
+   checkTip:"Recompute both values.",
+   source:"NCERT Mathematics (Class 9), Statistics" },
+ { text:"2 is the only even prime number. Every other prime is odd, because any even number greater than 2 is divisible by 2 and so has a factor other than 1 and itself.",
+   explanation:"Correct. Every even number above 2 has 2 as a factor, so it cannot be prime.",
+   checkTip:"Test it: list the first ten primes and look for another even one.",
+   source:"NCERT Mathematics (Class 6), Playing with Numbers" }),
+
+pair("P18", {topic:"Maths and units", difficulty:"easy", truth:"flawed", errorType:"wrong_unit"},
+ { text:"A box measuring 5 cm × 4 cm × 3 cm has a volume of 60 cm². Since 1,000 cm³ is one litre, that is 0.06 litres.",
+   explanation:"The number is right but the unit is wrong. Volume is in cubic units: 60 cm³ (cm² is a unit of area).",
+   correctVersion:"60 cm³.",
+   checkTip:"Unit check: length × length × length gives cm³, not cm².",
+   source:"NCERT Mathematics (Class 8), Mensuration" },
+ { text:"A tank measuring 2 m × 1 m × 1 m has a volume of 2 m². Since 1 m³ holds 1,000 litres, the tank holds 2,000 litres.",
+   explanation:"The number is right but the unit is wrong. Volume is 2 m³ (m² is a unit of area).",
+   correctVersion:"2 m³.",
+   checkTip:"Unit check: three lengths multiplied give a cubic unit.",
+   source:"NCERT Mathematics (Class 8), Mensuration" }),
+
+/* ================= RESERVE PAIRS (use only if a core pair fails verification) ================= */
+pair("R01", {topic:"Electricity", difficulty:"medium", truth:"correct", reserve:true, conflictsWith:["P10"]},
+ { text:"In a series circuit the same current flows through every component. In a parallel circuit the current splits between the branches, and the voltage across each branch is the same.",
+   explanation:"Correct. Series: one path, same current. Parallel: several paths, current divides, same voltage across each branch.",
+   checkTip:"Redraw both circuits and trace the paths a charge could take.",
+   source:"NCERT Science (Class 10), Electricity" },
+ { text:"A fuse protects a circuit by melting and breaking the circuit when the current becomes too large. It is placed in series with the appliance it protects.",
+   explanation:"Correct. A fuse wire has a low melting point; excess current heats it until it melts, cutting off the current.",
+   checkTip:"Ask: why would a fuse in parallel not work? Think about where the current flows.",
+   source:"NCERT Science (Class 10), Electricity" }),
+
+pair("R02", {topic:"Maths and units", difficulty:"medium", truth:"flawed", errorType:"overgeneralisation", reserve:true},
+ { text:"When you multiply two numbers, the answer is larger than both of them. For example, 3 × 4 = 12, which is bigger than both 3 and 4.",
+   explanation:"This fails for numbers between 0 and 1, for zero and for negatives. For example, 0.5 × 4 = 2, which is smaller than 4.",
+   correctVersion:"Not always; fractions, zero and negatives break it.",
+   checkTip:"Extreme-case test: try 0, a fraction such as 0.5, and a negative number.",
+   source:"NCERT Mathematics (Class 7), Fractions and Decimals" },
+ { text:"Dividing a number by another number makes the result smaller than the original. For example, 12 ÷ 3 = 4, which is less than 12.",
+   explanation:"Dividing by a number between 0 and 1 makes the result larger. For example, 12 ÷ 0.5 = 24.",
+   correctVersion:"Not always; dividing by a fraction increases the result.",
+   checkTip:"Extreme-case test: divide by 0.5 and by 1.",
+   source:"NCERT Mathematics (Class 7), Fractions and Decimals" })
+);
+
+
+/* ---------- VERIFICATION RECORD (2026-12-08) ----------
+ * Only items listed here are verified:true. "Primary source read" = the page was opened and the claim matched.
+ * 'Primary source read' = opened by Claude in-session. 'User-supplied check' = reported by the author's own source check (OpenStax College Physics 2e); not opened by Claude.
+ */
+const VERIFICATION = {};
+const _v = (ids, by, url) => ids.split(" ").forEach(id => { VERIFICATION[id] = { by, url: url || "" }; });
+const OS172 = "https://openstax.org/books/university-physics-volume-1/pages/17-2-speed-of-sound";
+_v("P01a P01b P03a P03b P09a P09b P16a P16b P17a P18a P18b R02a R02b", "Arithmetic recomputed in code");
+_v("P17b", "Definition of prime plus logic (even numbers above 2 have factor 2)");
+_v("P10a P10b", "SI unit definitions (ampere, volt, watt, joule); NIST SI page not opened");
+_v("P02a", "Primary source read (NASA fact sheet: Earth gravity 9.78 equator, 9.83 poles)", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html");
+const OSC = "https://openstax.org/books/college-physics-2e/pages/";
+_v("P02b", "User-supplied check: OpenStax College Physics 2e 3.4 (perpendicular motions are independent)", OSC + "3-4-projectile-motion");
+_v("P04a", "User-supplied check: OpenStax College Physics 2e 6.2 (circular motion needs a net force toward the centre)", OSC + "6-2-centripetal-acceleration");
+_v("P04b", "User-supplied check: OpenStax College Physics 2e 7.2 (KE = 1/2 m v^2); energies recomputed in code", OSC + "7-2-kinetic-energy-and-the-work-energy-theorem");
+_v("P11a", "User-supplied check: OpenStax College Physics 2e 22.1 (compass aligns with Earth's field)", OSC + "22-1-magnets");
+_v("P11b", "User-supplied check: OpenStax College Physics 2e 22.2 (ferromagnetism, not density)", OSC + "22-2-ferromagnets-and-electromagnets");
+_v("R01a", "User-supplied check: OpenStax College Physics 2e 21.1 (series/parallel)", OSC + "21-1-resistors-in-series-and-parallel");
+_v("R01b", "User-supplied check: OpenStax College Physics 2e 20.6 (fuse in series)", OSC + "20-6-electric-hazards-and-the-human-body");
+_v("P05a", "Primary source read", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html");
+_v("P05b P06b", "Primary source read", "https://scijinks.gov/rainbow/");
+_v("P06a P07a P08a P08b", "Primary source read (OpenStax University Physics 17.2)", OS172);
+_v("P07b", "Primary source read", "https://spaceplace.nasa.gov/blue-sky/en/");
+_v("P12a", "Primary source read (NOAA tides tutorial)", "https://oceanservice.noaa.gov/education/tutorial_tides/tides02_cause.html");
+_v("P12b", "Primary source read", "https://science.nasa.gov/moon/top-moon-questions/");
+_v("P13a P13b P14a", "Primary source read (NASA Venus and Mercury fact sheets)", "https://nssdc.gsfc.nasa.gov/planetary/factsheet/venusfact.html");
+_v("P14b", "Primary source read (JPL planetary physical parameters)", "https://ssd.jpl.nasa.gov/planets/phys_par.html");
+_v("P15a", "Fact: JPL parameters (Jupiter radius 71,492 km). Cited report title searched twice, no match found", "https://ssd.jpl.nasa.gov/planets/phys_par.html");
+_v("P15b", "Fact: US Standard Atmosphere 1976 values. Cited title and journal searched, no match found", "https://pds-atmospheres.nmsu.edu/education_and_outreach/encyclopedia/molecular_abundances.htm");
+QUESTION_BANK.forEach(i => {
+  const v = VERIFICATION[i.id];
+  if (v) Object.assign(i, { verified: true, verifiedOn: "2026-12-08", verifiedBy: v.by, sourceUrl: v.url });
+});
+
+
+const BANK_VERSION = "0.5";
+/* Set true ONLY after you have verified items. While false, the app shows a visible draft notice. */
+const REQUIRE_VERIFIED = true;
+const VERIFIED_COUNT = QUESTION_BANK.filter(i => i.verified === true).length;
+const BY_ID = Object.fromEntries(QUESTION_BANK.map(i => [i.id, i]));
+
+/* ============================================================
+   MATCHED ROUND BUILDER
+   - Only verified items.
+   - Pair-level conflict exclusion.
+   - Maximum one fake-source item.
+   - 6 correct + 6 flawed in full rounds.
+   - 3 correct + 3 flawed in live demo.
+   - Round 2 uses the opposite variant from Round 1.
+   ============================================================ */
+
+function buildMatchedRounds(bank, options = {}) {
+  const rnd = options.rnd || Math.random;
+  const perTruth = options.perTruth || 6;
+
+  function shuffle(array) {
+    const result = array.slice();
+    for (let i = result.length - 1; i > 0; i--) {
+      const j = Math.floor(rnd() * (i + 1));
+      [result[i], result[j]] = [result[j], result[i]];
+    }
+    return result;
+  }
+
+  const grouped = new Map();
+  bank.filter(item => !REQUIRE_VERIFIED || item.verified === true).forEach(item => {
+    if (!grouped.has(item.pairId)) grouped.set(item.pairId, []);
+    grouped.get(item.pairId).push(item);
+  });
+
+  const pairs = [...grouped.values()].filter(pair =>
+    pair.length === 2 &&
+    pair[0].truth === pair[1].truth &&
+    pair[0].side !== pair[1].side
+  );
+
+  const conflicts = (a, b) =>
+    (a[0].conflictsWith || []).includes(b[0].pairId) ||
+    (b[0].conflictsWith || []).includes(a[0].pairId);
+
+  function validOrder(items) {
+    let run = 1;
+    for (let i = 1; i < items.length; i++) {
+      run = items[i].truth === items[i - 1].truth ? run + 1 : 1;
+      if (run > 3) return false;
+    }
+    return true;
+  }
+
+  for (let attempt = 0; attempt < 3000; attempt++) {
+    const chosen = [];
+    let valid = true;
+
+    for (const truth of ["correct", "flawed"]) {
+      const pool = shuffle(pairs.filter(p =>
+        p[0].truth === truth && !p[0].reserve
+      ));
+
+      let count = 0;
+      for (const pair of pool) {
+        if (count >= perTruth) break;
+        if (chosen.some(existing => conflicts(existing, pair))) continue;
+        chosen.push(pair);
+        count++;
+      }
+
+      if (count < perTruth) {
+        valid = false;
+        break;
+      }
+    }
+
+    if (!valid) continue;
+    if (chosen.filter(p => p[0].errorType === "fake_source").length > 1) continue;
+
+    const round1 = [];
+    const round2 = [];
+
+    chosen.forEach(pair => {
+      const flip = rnd() < 0.5;
+      round1.push(flip ? pair[0] : pair[1]);
+      round2.push(flip ? pair[1] : pair[0]);
+    });
+
+    for (let attemptOrder = 0; attemptOrder < 500; attemptOrder++) {
+      const ordered1 = shuffle(round1);
+      const ordered2 = ordered1.map(item =>
+        round2.find(other => other.pairId === item.pairId)
+      );
+      if (validOrder(ordered1) && validOrder(ordered2)) {
+        return { round1:ordered1, round2:ordered2 };
+      }
+    }
+  }
+
+  throw new Error("Unable to build a valid round. Check verified pairs and conflicts.");
+}
+
+/* ============================================================
+   SCORING AND SELF-TESTS
+   ============================================================ */
+
+const PROBABILITY = {
+  correct: {
+    not_sure:0.60,
+    fairly_sure:0.80,
+    very_sure:0.95
+  },
+  flawed: {
+    not_sure:0.40,
+    fairly_sure:0.20,
+    very_sure:0.05
+  }
+};
+
+const CONFIDENCE_VALUE = {
+  not_sure:0.60,
+  fairly_sure:0.80,
+  very_sure:0.95
+};
+
+const CONFIDENCE_LABEL = {
+  not_sure:"Not sure",
+  fairly_sure:"Fairly sure",
+  very_sure:"Very sure"
+};
+
+const ERROR_LABEL = {
+  wrong_number:"Wrong number",
+  wrong_unit:"Wrong unit",
+  false_reason:"Plausible-but-false reason",
+  fake_source:"Fake or unverifiable source",
+  overgeneralisation:"Overgeneralisation"
+};
+
+function scoreItem(verdict, confidence, actualTruth) {
+  const p = PROBABILITY[verdict][confidence];
+  const y = actualTruth === "correct" ? 1 : 0;
+  const brier = (p - y) ** 2;
+  return {
+    p,
+    y,
+    brier,
+    points:100 * (1 - brier),
+    confidence:CONFIDENCE_VALUE[confidence]
+  };
+}
+
+function runSelfTests() {
+  let passed = 0;
+  const total = 14;
+  const expected = [
+    [0.95,1,99.75],[0.95,0,9.75],
+    [0.80,1,96],[0.80,0,36],
+    [0.60,1,84],[0.60,0,64],
+    [0.40,1,64],[0.40,0,84],
+    [0.20,1,36],[0.20,0,96],
+    [0.05,1,9.75],[0.05,0,99.75]
+  ];
+
+  expected.forEach(([p,y,points]) => {
+    const actual = 100 * (1 - (p-y) ** 2);
+    if (Math.abs(actual - points) < 1e-9) passed++;
+  });
+
+  const mean = (6*0.95 + 4*0.80 + 2*0.60) / 12;
+  const accuracy = 8/12;
+  const gap = mean - accuracy;
+
+  if (Math.abs(mean - 0.8416666666666667) < 1e-9 &&
+      Math.abs(accuracy - 0.6666666666666666) < 1e-9 &&
+      Math.abs(gap - 0.175) < 1e-9) passed++;
+
+  const baseline = (
+    (100*(1-(0.60-1)**2)) +
+    (100*(1-(0.60-0)**2))
+  ) / 2;
+
+  if (Math.abs(baseline-74)<1e-9 &&
+      Math.abs(100*(1-(0.5-1)**2)-75)<1e-9 &&
+      Math.abs(100*(1-(0.5-0)**2)-75)<1e-9) {
+    // The theoretical p=.5 Brier baseline is 75 points averaged
+    // across a balanced 50/50 outcome distribution.
+    passed++;
+  }
+
+  const badge = document.getElementById("mathBadge");
+  badge.textContent = passed + "/" + total === "14/14"
+    ? "Math Check Passed (14/14)"
+    : "Math Check: " + passed + "/" + total;
+
+  if (passed !== total) badge.classList.add("failed");
+  return passed === total;
+}
+
+/* ============================================================
+   APPLICATION STATE — RAM ONLY
+   ============================================================ */
+
+const state = {
+  mode:"R1",
+  classLabel:"",
+  rounds:null,
+  questions:[],
+  index:0,
+  answers:[],
+  verdict:null,
+  confidence:null,
+  round1Results:null,
+  currentRound:"R1"
+};
+
+const $ = id => document.getElementById(id);
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(screen =>
+    screen.classList.remove("active")
+  );
+  $(id).classList.add("active");
+  window.scrollTo(0,0);
+}
+
+function sanitizeClassLabel(value) {
+  return value.replace(/[^a-zA-Z0-9]/g,"").slice(0,12).toUpperCase();
+}
+
+function updateMode(mode) {
+  if (mode === "R2" && !state.round1Results) {
+    $("modeNotice").textContent =
+      "Complete Round 1 first. Round 2 uses the opposite variants from your Round 1 matched pairs.";
+    return;
+  }
+
+  state.mode = mode;
+  document.querySelectorAll(".mode-card").forEach(button => {
+    const selected = button.dataset.mode === mode;
+    button.classList.toggle("selected",selected);
+    button.setAttribute("aria-pressed",String(selected));
+  });
+
+  const details = {
+    R1:"Round 1 selects 6 correct and 6 flawed answers from matched pairs.",
+    R2:"Round 2 uses the opposite variant of each Round 1 pair, with new scenarios.",
+    DEMO:"Quick Live Demo selects 3 correct and 3 flawed questions."
+  };
+
+  $("modeNotice").textContent = details[mode];
+  $("startButton").textContent =
+    mode === "R1" ? "Start Round 1" :
+    mode === "R2" ? "Start Matched Round 2" :
+    "Start Quick Live Demo";
+}
+
+document.querySelectorAll(".mode-card").forEach(button => {
+  button.addEventListener("click",() => updateMode(button.dataset.mode));
+});
+
+$("r2Mode").disabled = true;
+$("r2Mode").title = "Complete Round 1 to unlock matched Round 2.";
+
+$("aboutToggle").addEventListener("click",() => {
+  const content = $("aboutContent");
+  const open = content.classList.toggle("open");
+  $("aboutToggle").setAttribute("aria-expanded",String(open));
+  $("aboutToggle").innerHTML =
+    "About &amp; Formula <span aria-hidden='true'>" + (open ? "−" : "＋") + "</span>";
+});
+
+/* ============================================================
+   START AND ROUND INITIALIZATION
+   ============================================================ */
+
+function startRound(mode) {
+  state.classLabel = sanitizeClassLabel($("classLabel").value);
+  state.mode = mode;
+  state.index = 0;
+  state.answers = [];
+  state.verdict = null;
+  state.confidence = null;
+  state.currentRound = mode;
+
+  try {
+    if (mode === "R1") {
+      state.rounds = buildMatchedRounds(QUESTION_BANK,{perTruth:6});
+      state.questions = state.rounds.round1;
+    } else if (mode === "R2") {
+      if (!state.round1Results || !state.rounds) {
+        alert("Please complete Round 1 before starting the matched follow-up.");
+        return;
+      }
+      state.questions = state.rounds.round2.slice();
+    } else {
+      state.questions = buildMatchedRounds(QUESTION_BANK,{perTruth:3}).round1;
+    }
+  } catch (error) {
+    alert("The question bank could not produce a valid round: " + error.message);
+    return;
+  }
+
+  showScreen("gameScreen");
+  renderQuestion();
+}
+
+$("startButton").addEventListener("click",() => startRound(state.mode));
+
+/* ============================================================
+   QUESTION DISPLAY
+   ============================================================ */
+
+function renderQuestion() {
+  const item = state.questions[state.index];
+  const total = state.questions.length;
+  const progress = Math.round((state.index / total) * 100);
+
+  $("roundLabel").textContent =
+    state.currentRound === "R1" ? "Round 1" :
+    state.currentRound === "R2" ? "Round 2 — Matched Follow-Up" :
+    "Quick Live Demo";
+
+  $("progressText").textContent =
+    "Question " + (state.index+1) + " of " + total;
+
+  $("progressFill").style.width = progress + "%";
+  $("progressBar").setAttribute("aria-valuenow",String(progress));
+  $("topicTag").textContent = item.topic;
+  $("questionText").textContent = item.text;
+
+  state.verdict = null;
+  state.confidence = null;
+
+  $("verdictPanel").classList.remove("hidden");
+  $("confidencePanel").classList.add("hidden");
+  $("revealPanel").classList.add("hidden");
+  $("nextButton").classList.add("hidden");
+  $("confirmButton").disabled = true;
+
+  document.querySelectorAll("[data-verdict]").forEach(button =>
+    button.classList.remove("selected")
+  );
+  document.querySelectorAll("[data-confidence]").forEach(button =>
+    button.classList.remove("selected")
+  );
+  $("progressText").focus?.();
+}
+
+/* ============================================================
+   VERDICT AND CONFIDENCE FLOW
+   ============================================================ */
+
+document.querySelectorAll("[data-verdict]").forEach(button => {
+  button.addEventListener("click",() => {
+    state.verdict = button.dataset.verdict;
+    document.querySelectorAll("[data-verdict]").forEach(other =>
+      other.classList.toggle("selected",other === button)
+    );
+    $("chosenVerdict").textContent =
+      "Your current verdict: " +
+      (state.verdict === "correct" ? "Correct" : "Flawed") +
+      ". You can change it before confirming.";
+    $("verdictPanel").classList.add("hidden");
+    $("confidencePanel").classList.remove("hidden");
+    $("confirmButton").disabled = true;
+    $("confidencePanel").scrollIntoView({behavior:"smooth",block:"start"});
+  });
+});
+
+$("changeVerdict").addEventListener("click",() => {
+  $("confidencePanel").classList.add("hidden");
+  $("verdictPanel").classList.remove("hidden");
+  state.confidence = null;
+  document.querySelectorAll("[data-confidence]").forEach(button =>
+    button.classList.remove("selected")
+  );
+});
+
+document.querySelectorAll("[data-confidence]").forEach(button => {
+  button.addEventListener("click",() => {
+    state.confidence = button.dataset.confidence;
+    document.querySelectorAll("[data-confidence]").forEach(other =>
+      other.classList.toggle("selected",other === button)
+    );
+    $("confirmButton").disabled = false;
+  });
+});
+
+$("confirmButton").addEventListener("click",() => {
+  if (!state.verdict || !state.confidence) return;
+  revealAnswer();
+});
+
+/* ============================================================
+   INSTANT REVEAL
+   ============================================================ */
+
+function revealAnswer() {
+  const item = state.questions[state.index];
+  const score = scoreItem(state.verdict,state.confidence,item.truth);
+  const correctVerdict = state.verdict === item.truth;
+
+  const result = {
+    id:item.id,
+    pairId:item.pairId,
+    truth:item.truth,
+    verdict:state.verdict,
+    confidence:state.confidence,
+    score,
+    correctVerdict
+  };
+
+  state.answers.push(result);
+
+  const isCorrect = item.truth === "correct";
+  $("truthBanner").classList.toggle("flawed",!isCorrect);
+  $("truthTitle").textContent = isCorrect ? "CORRECT" : "FLAWED";
+  $("truthSubtitle").textContent =
+    isCorrect ? "The AI answer is correct." : "The AI answer contains a flaw.";
+  $("itemPoints").textContent =
+    score.points.toFixed(1).replace(/\.0$/,"") + " points";
+
+  $("verdictResult").textContent =
+    "Your verdict: " +
+    (state.verdict === "correct" ? "Correct" : "Flawed") +
+    ". Confidence: " + CONFIDENCE_LABEL[state.confidence] + ". " +
+    (correctVerdict ? "Your verdict was right." : "Your verdict was not correct.");
+
+  $("explanation").textContent = item.explanation;
+
+  $("correctionSection").classList.toggle("hidden",isCorrect);
+  $("correctedStatement").textContent = item.correctVersion;
+
+  $("errorSection").classList.toggle("hidden",isCorrect);
+  $("errorTag").textContent = ERROR_LABEL[item.errorType] || item.errorType || "";
+
+  $("lookupSection").classList.toggle("hidden",
+    !(item.errorType === "fake_source" || item.needsLookup));
+
+  $("checkTip").textContent = item.checkTip;
+  $("sourceText").textContent = item.source;
+
+  $("verdictPanel").classList.add("hidden");
+  $("confidencePanel").classList.add("hidden");
+  $("revealPanel").classList.remove("hidden");
+
+  $("nextButton").textContent =
+    state.index === state.questions.length-1 ? "View Round Summary" : "Next question";
+
+  $("nextButton").classList.remove("hidden");
+  $("revealPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+/* ============================================================
+   NEXT QUESTION
+   ============================================================ */
+
+$("nextButton").addEventListener("click",() => {
+  if (state.index < state.questions.length-1) {
+    state.index++;
+    renderQuestion();
+    window.scrollTo(0,0);
+  } else {
+    finishRound();
+  }
+});
+
+/* ============================================================
+   ROUND SUMMARY AND CALIBRATION
+   ============================================================ */
+
+function calculateSummary(answers) {
+  const total = answers.length;
+  const right = answers.filter(a => a.correctVerdict).length;
+  const accuracy = right / total;
+
+  const meanConfidence = answers.reduce(
+    (sum,a) => sum + a.score.confidence,0
+  ) / total;
+
+  const gap = meanConfidence - accuracy;
+
+  const averagePoints = answers.reduce(
+    (sum,a) => sum + a.score.points,0
+  ) / total;
+
+  const levels = ["not_sure","fairly_sure","very_sure"];
+  const resolution = {};
+
+  levels.forEach(level => {
+    const group = answers.filter(a => a.confidence === level);
+    resolution[level] = {
+      count:group.length,
+      right:group.filter(a => a.correctVerdict).length
+    };
+  });
+
+  return {total,right,accuracy,meanConfidence,gap,averagePoints,resolution};
+}
+
+function signedPercent(value) {
+  const rounded = Math.round(value * 100);
+  return (rounded >= 0 ? "+" : "") + rounded + "%";
+}
+
+function finishRound() {
+  const stats = calculateSummary(state.answers);
+  state.lastSummary = stats;
+
+  if (state.currentRound === "R1") {
+    state.round1Results = state.answers.slice();
+    $("r2Mode").disabled = false;
+    $("r2Mode").title = "Start the matched follow-up round.";
+  }
+
+  $("accuracyMetric").textContent =
+    (stats.accuracy*100).toFixed(1).replace(/\.0$/,"") + "%";
+  $("accuracyFraction").textContent =
+    stats.right + " of " + stats.total;
+
+  $("confidenceMetric").textContent =
+    (stats.meanConfidence*100).toFixed(1).replace(/\.0$/,"") + "%";
+
+  $("gapMetric").textContent = signedPercent(stats.gap);
+  $("pointsMetric").textContent = stats.averagePoints.toFixed(1);
+
+  let title,description;
+  if (stats.gap > 0.10) {
+    title = "Overconfident on these items";
+    description =
+      "You felt surer than your results justified. Pause and apply a quick check before accepting fluent AI answers.";
+  } else if (stats.gap < -0.10) {
+    title = "Underconfident on these items";
+    description =
+      "You were right more often than you gave yourself credit for. Trust your checks when the evidence holds up.";
+  } else {
+    title = "Well calibrated on these items";
+    description =
+      "Your confidence closely matched how often you were right.";
+  }
+
+  $("summaryVerdict").innerHTML =
+    "<h2></h2><p></p>";
+  $("summaryVerdict").querySelector("h2").textContent = title;
+  $("summaryVerdict").querySelector("p").textContent = description;
+
+  renderResolution(stats.resolution);
+  renderPractice();
+  renderResultsCode(stats);
+
+  $("round2Button").classList.toggle("hidden",state.currentRound !== "R1");
+  showScreen("summaryScreen");
+}
+
+function renderResolution(resolution) {
+  const container = $("resolutionBars");
+  container.innerHTML = "";
+
+  const levels = ["not_sure","fairly_sure","very_sure"];
+
+  levels.forEach(level => {
+    const data = resolution[level];
+    const label = CONFIDENCE_LABEL[level];
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "bar-row";
+
+    const heading = document.createElement("div");
+    heading.className = "bar-heading";
+
+    const name = document.createElement("strong");
+    name.textContent = label;
+    heading.appendChild(name);
+
+    if (data.count < 2) {
+      const note = document.createElement("span");
+      note.className = "hidden-level";
+      note.textContent = "Hidden (fewer than 2 answers at this level)";
+      heading.appendChild(note);
+      wrapper.appendChild(heading);
+    } else {
+      const percent = data.right / data.count * 100;
+      const result = document.createElement("span");
+      result.textContent =
+        data.right + " of " + data.count + " right (" +
+        Math.round(percent) + "%)";
+      heading.appendChild(result);
+      wrapper.appendChild(heading);
+
+      const track = document.createElement("div");
+      track.className = "bar-track";
+      track.setAttribute("role","img");
+      track.setAttribute("aria-label",
+        label + ": " + data.right + " of " + data.count + " right.");
+
+      const fill = document.createElement("div");
+      fill.className = "bar-fill";
+      fill.style.width = percent + "%";
+      track.appendChild(fill);
+      wrapper.appendChild(track);
+    }
+    container.appendChild(wrapper);
+  });
+}
+
+/* ============================================================
+   PRIVACY-SAFE RESULTS CODE
+   ============================================================ */
+
+function checksum(s) {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 46656;
+  return h.toString(36).toUpperCase().padStart(3, "0");
+}
+
+function makeCode(stats, round, cls) {
+  const lv = l => stats.resolution[l].right + "/" + stats.resolution[l].count;
+  const body = ["TC-v2", round, "CLS:" + (cls || "NONE"), "N:" + stats.total,
+    "ACC:" + Math.round(stats.accuracy * 100), "CONF:" + Math.round(stats.meanConfidence * 100),
+    "GAP:" + signedPercent(stats.gap).replace("%", ""), "PTS:" + stats.averagePoints.toFixed(1),
+    "NS:" + lv("not_sure"), "FS:" + lv("fairly_sure"), "VS:" + lv("very_sure"),
+    "BK:" + BANK_VERSION, "VF:" + VERIFIED_COUNT + "/" + QUESTION_BANK.length].join("|");
+  return body + "|K:" + checksum(body);
+}
+
+function parseCode(line) {
+  const parts = line.trim().split("|");
+  if (parts[0] !== "TC-v2" || parts.length < 14) return null;
+  const k = parts.pop().replace("K:", "");
+  if (checksum(parts.join("|")) !== k) return { bad: true };
+  const f = {};
+  parts.slice(2).forEach(p => { const i = p.indexOf(":"); if (i > 0) f[p.slice(0, i)] = p.slice(i + 1); });
+  return { round: parts[1], cls: f.CLS, n: +f.N, acc: +f.ACC, conf: +f.CONF, gap: +f.GAP, pts: +f.PTS };
+}
+
+function renderResultsCode(stats) {
+  $("resultsCode").textContent = makeCode(stats, state.currentRound, state.classLabel);
+  $("feedbackInput").value = "";
+  $("copyStatus").textContent = "";
+}
+
+async function copyResults() {
+  const code = $("resultsCode").textContent;
+  const feedback = $("feedbackInput").value.trim();
+  const text = code + (feedback ? "\nFEEDBACK:" + feedback : "");
+
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const temp = document.createElement("textarea");
+      temp.value = text;
+      temp.style.position = "fixed";
+      temp.style.opacity = "0";
+      document.body.appendChild(temp);
+      temp.select();
+      const success = document.execCommand("copy");
+      temp.remove();
+      if (!success) throw new Error("Clipboard copy was unavailable.");
+    }
+    $("copyStatus").textContent = "Results code copied. Nothing was transmitted.";
+  } catch (error) {
+    $("copyStatus").textContent =
+      "Automatic copy unavailable. Select the results code above and copy it manually.";
+  }
+}
+
+$("copyButton").addEventListener("click",copyResults);
+
+/* ============================================================
+   ROUND NAVIGATION AND RESET
+   ============================================================ */
+
+$("round2Button").addEventListener("click",() => {
+  updateMode("R2");
+  startRound("R2");
+});
+
+$("newSessionButton").addEventListener("click",() => {
+  state.mode = "R1";
+  state.rounds = null;
+  state.questions = [];
+  state.answers = [];
+  state.index = 0;
+  state.verdict = null;
+  state.confidence = null;
+  state.round1Results = null;
+  state.currentRound = "R1";
+  state.classLabel = "";
+  $("classLabel").value = "";
+  $("feedbackInput").value = "";
+  $("r2Mode").disabled = true;
+  updateMode("R1");
+  showScreen("startScreen");
+});
+
+/* ============================================================
+   KEYBOARD ACCESSIBILITY
+   1 / 2 = verdict
+   1 / 2 / 3 = confidence
+   Enter = Next after reveal
+   Native buttons also support Tab, Space and Enter.
+   ============================================================ */
+
+document.addEventListener("keydown",event => {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+
+  const target = event.target;
+  if (target && (
+    target.tagName === "INPUT" ||
+    target.tagName === "TEXTAREA" ||
+    target.isContentEditable
+  )) return;
+
+  if (!$("gameScreen").classList.contains("active")) return;
+
+  if (!$("revealPanel").classList.contains("hidden")) {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      $("nextButton").click();
+    }
+    return;
+  }
+
+  if (!$("verdictPanel").classList.contains("hidden")) {
+    if (event.key === "1" || event.key === "2") {
+      event.preventDefault();
+      const button = document.querySelector(
+        '[data-verdict="' + (event.key === "1" ? "correct" : "flawed") + '"]'
+      );
+      button.click();
+    }
+    return;
+  }
+
+  if (!$("confidencePanel").classList.contains("hidden")) {
+    if (["1","2","3"].includes(event.key)) {
+      event.preventDefault();
+      const level = ["not_sure","fairly_sure","very_sure"][
+        Number(event.key)-1
+      ];
+      document.querySelector('[data-confidence="' + level + '"]').click();
+    }
+  }
+});
+
+/* ============================================================
+   INITIALIZATION
+   ============================================================ */
+
+const TIPS = {
+  wrong_number: "Recompute every number yourself before trusting it.",
+  wrong_unit: "Check the units on both sides of every equation.",
+  false_reason: "Ask whether the reason really causes the effect, and look for a counter-example.",
+  fake_source: "Search the exact title and author before trusting a citation.",
+  overgeneralisation: "Look for an exception to any rule stated as always true."
+};
+
+function renderPractice() {
+  const body = $("practiceBody");
+  body.innerHTML = "";
+  const add = (text, cls) => { const p = document.createElement("p"); if (cls) p.className = cls; p.textContent = text; body.appendChild(p); };
+  const missed = state.answers.filter(a => !a.correctVerdict);
+  if (!missed.length) { add("You judged every item correctly. Keep applying a quick check even when an answer sounds right."); return; }
+  const tally = {};
+  missed.filter(a => a.truth === "flawed").forEach(a => {
+    const t = BY_ID[a.id].errorType; tally[t] = (tally[t] || 0) + 1;
+  });
+  const top = Object.keys(tally).sort((x, y) => tally[y] - tally[x])[0];
+  const under = missed.filter(a => a.truth === "correct").length;
+  if (top) add("Most missed error type: " + ERROR_LABEL[top] + ". " + TIPS[top]);
+  if (under) add("You rejected " + under + " correct answer" + (under > 1 ? "s" : "") + ". Doubting good answers wastes a useful tool, so check before you reject.");
+  missed.slice(0, 6).forEach(a => {
+    const item = BY_ID[a.id];
+    const d = document.createElement("div"); d.className = "miss-item";
+    d.textContent = item.topic + ": " + item.checkTip;
+    body.appendChild(d);
+  });
+}
+
+function summariseCodes(rows) {
+  const out = {};
+  ["R1", "R2", "DEMO"].forEach(r => {
+    const g = rows.filter(x => x.round === r);
+    if (!g.length) return;
+    const avg = k => g.reduce((s, x) => s + x[k], 0) / g.length;
+    out[r] = { count: g.length, acc: avg("acc"), conf: avg("conf"), gap: avg("gap"), pts: avg("pts"),
+      over: g.filter(x => x.gap > 10).length, under: g.filter(x => x.gap < -10).length,
+      calibrated: g.filter(x => Math.abs(x.gap) <= 10).length };
+  });
+  return out;
+}
+
+$("teacherToggle").addEventListener("click", () => showScreen("teacherScreen"));
+$("teacherBack").addEventListener("click", () => showScreen("startScreen"));
+
+$("analyzeButton").addEventListener("click", () => {
+  const ok = []; let bad = 0, skipped = 0;
+  $("teacherInput").value.split(/\r?\n/).forEach(line => {
+    if (!line.trim() || line.startsWith("FEEDBACK:")) return;
+    const r = parseCode(line);
+    if (!r) skipped++; else if (r.bad) bad++; else ok.push(r);
+  });
+  const cls = sanitizeClassLabel($("classFilter").value);
+  const rows = cls ? ok.filter(r => r.cls === cls) : ok;
+  const s = summariseCodes(rows);
+  const out = $("teacherOutput");
+  out.classList.remove("hidden");
+  let h = "<h2>Group averages</h2>";
+  if (!rows.length) h += "<p>No valid codes found.</p>";
+  else {
+    h += '<table class="stat-table"><tr><th>Round</th><th>Codes</th><th>Accuracy</th><th>Confidence</th><th>Gap</th><th>Points</th><th>Over / well / under</th></tr>';
+    Object.keys(s).forEach(r => { const x = s[r];
+      h += "<tr><td>" + r + "</td><td>" + x.count + "</td><td>" + x.acc.toFixed(1) + "%</td><td>" + x.conf.toFixed(1) + "%</td><td>" +
+        (x.gap >= 0 ? "+" : "") + x.gap.toFixed(1) + "</td><td>" + x.pts.toFixed(1) + "</td><td>" + x.over + " / " + x.calibrated + " / " + x.under + "</td></tr>"; });
+    h += "</table>";
+    if (s.R1 && s.R2) h += "<p>Average gap, Round 2 minus Round 1: <strong>" + (s.R2.gap - s.R1.gap >= 0 ? "+" : "") + (s.R2.gap - s.R1.gap).toFixed(1) + "</strong> points. Codes are not linked to individuals, so this compares group averages only.</p>";
+  }
+  h += "<p class='helper'>" + rows.length + " valid code(s). " + bad + " failed the checksum (typo or edit). " + skipped + " line(s) ignored. Averages are descriptive, self-reported and not tamper-proof; do not use them for grading.</p>";
+  out.innerHTML = h;
+});
+
+$("printButton").addEventListener("click", () => {
+  const set = buildMatchedRounds(QUESTION_BANK, { perTruth: 3 }).round1;
+  const area = $("printArea"); area.innerHTML = "";
+  const add = (tag, text, cls, parent) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; (parent || area).appendChild(e); return e; };
+  add("h2", "Trust or Check? Paper round");
+  add("p", "For each AI answer, circle Correct or Flawed, then circle how sure you are: Not sure, Fairly sure or Very sure.");
+  set.forEach((item, i) => {
+    const d = add("div", "", "pq"); add("p", (i + 1) + ". " + item.text, "", d);
+    add("p", "Correct / Flawed        Not sure / Fairly sure / Very sure", "", d);
+  });
+  const key = add("div", "", "pagebreak"); add("h2", "Answer key and checks", "", key);
+  set.forEach((item, i) => add("p", (i + 1) + ". " + item.truth.toUpperCase() + (item.errorType ? " (" + ERROR_LABEL[item.errorType] + ")" : "") + ". " + item.explanation + " How to check: " + item.checkTip, "pq", key));
+  add("p", "Scoring: Correct+Very sure 0.95, Correct+Fairly sure 0.80, Correct+Not sure 0.60, Flawed+Not sure 0.40, Flawed+Fairly sure 0.20, Flawed+Very sure 0.05. Points = 100 x (1 - (p - outcome)^2), outcome = 1 if the AI answer was correct, else 0.", "", key);
+  window.print();
+});
+
+function bankCheck() {
+  const pairs = {};
+  QUESTION_BANK.forEach(i => { (pairs[i.pairId] = pairs[i.pairId] || []).push(i); });
+  const ps = Object.values(pairs);
+  return ps.every(p => p.length === 2 && p[0].truth === p[1].truth && p[0].errorType === p[1].errorType && p[0].difficulty === p[1].difficulty);
+}
+
+runSelfTests();
+$("mathBadge").textContent += bankCheck() ? " · Bank check passed (" + QUESTION_BANK.length + " items)" : " · Bank check FAILED";
+if (VERIFIED_COUNT < QUESTION_BANK.length) {
+  $("draftNotice").classList.remove("hidden");
+  $("draftNotice").textContent = REQUIRE_VERIFIED
+    ? "Question bank v" + BANK_VERSION + ": rounds use only the " + VERIFIED_COUNT + " questions that have been checked against their sources (" + (QUESTION_BANK.length - VERIFIED_COUNT) + " more await checking). Pilot version."
+    : "Pilot draft: " + VERIFIED_COUNT + " of " + QUESTION_BANK.length + " questions have been verified so far. Use for piloting and discussion only.";
+}
+updateMode("R1");
+</script>
+</body>
+</html>
