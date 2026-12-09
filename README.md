@@ -156,5 +156,3 @@ Code: MIT. Question bank: CC BY 4.0. *(Add the matching `LICENSE` files before p
 Brier, G. W. (1950). *Verification of forecasts expressed in terms of probability.* Monthly Weather Review.
 Parasuraman, R., & Riley, V. (1997). *Humans and automation: use, misuse, disuse, abuse.* Human Factors.
 Lee, J. D., & See, K. A. (2004). *Trust in automation: designing for appropriate reliance.* Human Factors.
-
-*(Confirm each reference against the original before keeping it in the repository.)*
